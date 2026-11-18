@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:Gasflaschen.App.ViewModels"
+                    xmlns:views="clr-namespace:Gasflaschen.App.Views">
+
+    <!-- Zuordnung ViewModel -> Ansicht -->
+    <DataTemplate DataType="{x:Type vm:MovementsViewModel}">
+        <views:MovementsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CustomersViewModel}">
+        <views:CustomersView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:InvoiceTextViewModel}">
+        <views:InvoiceTextView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CylinderTypesViewModel}">
+        <views:CylinderTypesView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:IssueDialogViewModel}">
+        <views:IssueDialogView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReturnDialogViewModel}">
+        <views:ReturnDialogView />
+    </DataTemplate>
+
+</ResourceDictionary>

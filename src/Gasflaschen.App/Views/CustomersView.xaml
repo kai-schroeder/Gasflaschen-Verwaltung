@@ -1,0 +1,124 @@
+<UserControl x:Class="Gasflaschen.App.Views.CustomersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,22">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300" />
+            <ColumnDefinition Width="28" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Kundenliste -->
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <DockPanel Margin="0,0,0,12">
+                <Button DockPanel.Dock="Right" Content="+ Neuer Kunde" Command="{Binding NewCustomerCommand}" />
+                <TextBlock Text="Kunden" Style="{StaticResource Heading}" />
+            </DockPanel>
+            <ListBox Grid.Row="1" ItemsSource="{Binding Customers}" SelectedItem="{Binding SelectedCustomer}"
+                     BorderBrush="{StaticResource SoftLineBrush}"
+                     AutomationProperties.Name="Kundenliste">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="4,4">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding CustomerNumber}" Foreground="{StaticResource MutedBrush}" FontSize="12" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+
+        <!-- Details -->
+        <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <DockPanel Margin="0,0,0,12">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="Rückgabe buchen" Command="{Binding BookReturnCommand}" Margin="0,0,10,0" />
+                    <Button Content="Ausgabe buchen" Command="{Binding BookIssueCommand}" Style="{StaticResource PrimaryButton}" />
+                </StackPanel>
+                <TextBlock Text="{Binding FormTitle}" Style="{StaticResource Heading}" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+
+            <!-- Stammdaten -->
+            <Border Grid.Row="1" BorderBrush="{StaticResource SoftLineBrush}" BorderThickness="1" CornerRadius="6" Padding="16,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Margin="0,0,0,12">
+                        <TextBlock Text="Kundenname (Pflichtfeld)" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,0,12">
+                        <TextBlock Text="Kundennummer" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding CustomerNumber, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                        <TextBlock Text="Ansprechpartner" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding ContactPerson, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,12">
+                        <TextBlock Text="Telefon" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <Button Grid.Row="2" Content="Speichern" Style="{StaticResource PrimaryButton}"
+                            Command="{Binding SaveCommand}" HorizontalAlignment="Left" IsDefault="True" />
+                </Grid>
+            </Border>
+
+            <!-- Bestand -->
+            <StackPanel Grid.Row="2" Margin="0,16,0,0">
+                <TextBlock Text="Aktueller Bestand" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <DataGrid ItemsSource="{Binding StockRows}" MaxHeight="140"
+                          AutomationProperties.Name="Aktueller Bestand des Kunden">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Flaschenart" Binding="{Binding TypeName}" Width="*" />
+                        <DataGridTextColumn Header="Anzahl" Binding="{Binding Quantity}" Width="100"
+                                            ElementStyle="{StaticResource RightText}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+
+            <!-- Bewegungen -->
+            <Grid Grid.Row="3" Margin="0,16,0,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="Bewegungen" FontWeight="SemiBold" Margin="0,0,0,6" />
+                <DataGrid Grid.Row="1" ItemsSource="{Binding MovementRows}"
+                          RowStyle="{StaticResource MovementRowStyle}"
+                          AutomationProperties.Name="Bewegungen des Kunden">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Datum" Binding="{Binding DateText}" Width="110" />
+                        <DataGridTextColumn Header="Vorgang" Binding="{Binding KindText}" Width="100" />
+                        <DataGridTextColumn Header="Flaschenart" Binding="{Binding CylinderTypeName}" Width="*" />
+                        <DataGridTextColumn Header="Menge" Binding="{Binding QuantityText}" Width="80"
+                                            ElementStyle="{StaticResource RightText}" />
+                        <DataGridTextColumn Header="Bestand danach" Binding="{Binding StockAfterText}" Width="130"
+                                            ElementStyle="{StaticResource RightText}" />
+                        <DataGridTextColumn Header="Status" Binding="{Binding StatusText}" Width="90" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

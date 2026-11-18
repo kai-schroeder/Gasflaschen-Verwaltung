@@ -1,0 +1,53 @@
+<Window x:Class="Gasflaschen.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Gasflaschen-Verwaltung" Icon="Assets/app.ico"
+        Width="1180" Height="740" MinWidth="980" MinHeight="600"
+        FontFamily="Segoe UI" FontSize="14"
+        Foreground="{StaticResource TextBrush}" Background="White">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="210" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource SoftLineBrush}" BorderThickness="0,0,1,0"
+                Padding="10,16">
+            <StackPanel>
+                <!-- Logo und Programmname -->
+                <StackPanel Orientation="Horizontal" Margin="4,0,0,20">
+                    <Image Source="Assets/logo.png" Width="40" Height="40"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           AutomationProperties.Name="Logo" />
+                    <TextBlock Text="Gasflaschen-Verwaltung" FontWeight="SemiBold" FontSize="14"
+                               TextWrapping="Wrap" Width="118" Margin="10,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding NavItems}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding Title}" Margin="0,0,0,4"
+                                Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                CommandParameter="{Binding}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource NavButton}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                            <Setter Property="Background" Value="White" />
+                                            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <ContentControl Grid.Column="1" Content="{Binding CurrentViewModel}" />
+    </Grid>
+</Window>

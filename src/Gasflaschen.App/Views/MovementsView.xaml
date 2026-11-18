@@ -1,0 +1,50 @@
+<UserControl x:Class="Gasflaschen.App.Views.MovementsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,16">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Rückgabe buchen" Command="{Binding NewReturnCommand}" Margin="0,0,10,0" />
+                <Button Content="+ Neue Ausleihe" Command="{Binding NewIssueCommand}" Style="{StaticResource PrimaryButton}" />
+            </StackPanel>
+            <TextBlock Text="Ausleihen" Style="{StaticResource Heading}" />
+        </DockPanel>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Kunde" Style="{StaticResource FieldLabel}" />
+                <ComboBox ItemsSource="{Binding CustomerFilterItems}" SelectedItem="{Binding SelectedFilterCustomer}"
+                          DisplayMemberPath="Name" Width="260" Padding="8,6"
+                          AutomationProperties.Name="Nach Kunde filtern" />
+            </StackPanel>
+            <CheckBox Content="Stornierte Buchungen anzeigen" IsChecked="{Binding ShowCancelled}"
+                      VerticalAlignment="Bottom" Margin="24,0,0,8" />
+            <Button Content="Ausgewählte Buchung stornieren" Command="{Binding CancelMovementCommand}"
+                    VerticalAlignment="Bottom" Margin="24,0,0,0" />
+        </StackPanel>
+
+        <DataGrid Grid.Row="2" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}"
+                  RowStyle="{StaticResource MovementRowStyle}"
+                  AutomationProperties.Name="Liste der Buchungen">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Datum" Binding="{Binding DateText}" Width="110" />
+                <DataGridTextColumn Header="Kunde" Binding="{Binding CustomerName}" Width="2*" />
+                <DataGridTextColumn Header="Flaschenart" Binding="{Binding CylinderTypeName}" Width="1.5*" />
+                <DataGridTextColumn Header="Vorgang" Binding="{Binding KindText}" Width="100" />
+                <DataGridTextColumn Header="Menge" Binding="{Binding QuantityText}" Width="80"
+                                    ElementStyle="{StaticResource RightText}" />
+                <DataGridTextColumn Header="Bemerkung" Binding="{Binding Note}" Width="2*" />
+                <DataGridTextColumn Header="Status" Binding="{Binding StatusText}" Width="90" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <TextBlock Grid.Row="3" Text="{Binding Summary}" Foreground="{StaticResource MutedBrush}" Margin="0,12,0,0" />
+    </Grid>
+</UserControl>

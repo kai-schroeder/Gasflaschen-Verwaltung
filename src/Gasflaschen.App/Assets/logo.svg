@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B74C9"/>
+      <stop offset="1" stop-color="#0B4A87"/>
+    </linearGradient>
+  </defs>
+  <!-- Hintergrund -->
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)"/>
+  <!-- Ventil und Handrad -->
+  <rect x="106" y="40" width="44" height="14" rx="7" fill="#D5D9DF"/>
+  <rect x="120" y="52" width="16" height="22" fill="#AEB4BC"/>
+  <!-- Flaschenkörper -->
+  <path d="M84 214 V122 C84 96 102 76 128 76 C154 76 172 96 172 122 V214 C172 222 166 228 158 228 H98 C90 228 84 222 84 214 Z" fill="#FFFFFF"/>
+  <!-- Farbband -->
+  <path d="M84 150 H172 V176 H84 Z" fill="#F2A900"/>
+  <!-- Lichtreflex -->
+  <path d="M98 126 C98 108 108 96 120 92" fill="none" stroke="#DCE9F7" stroke-width="8" stroke-linecap="round"/>
+</svg>

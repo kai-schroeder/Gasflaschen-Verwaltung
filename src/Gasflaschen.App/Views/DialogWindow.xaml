@@ -1,0 +1,10 @@
+<Window x:Class="Gasflaschen.App.Views.DialogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{Binding Title}" Icon="/Assets/app.ico"
+        SizeToContent="WidthAndHeight" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="Segoe UI" FontSize="14"
+        Foreground="{StaticResource TextBrush}" Background="White">
+    <ContentControl Content="{Binding}" Margin="28,24" />
+</Window>
