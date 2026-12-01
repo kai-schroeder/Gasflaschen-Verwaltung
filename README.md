@@ -1,46 +1,72 @@
 # Gasflaschen-Verwaltung
 
-Grundgerüst der Solution (Stand: erste Version, nur Fachlogik).
+Windows-Desktopanwendung zur Verwaltung von Kunden, Flaschenarten, Ausleihen und Rückgaben. Die WPF-Oberfläche erstellt Rechnungstexte aus den erfassten Bewegungen; die Daten werden lokal in einer SQLite-Datenbank gespeichert.
 
-## Projekte
-- `src/Gasflaschen.Core` – Bibliothek ohne UI- und Datenbank-Abhängigkeiten (net11.0)
-  - `Models` – Kunde, Flaschenart, Bewegung (Ausgabe/Rückgabe, Storno statt Löschen)
-  - `Calculations` – Bestand, Zeiträume mit Miettagen, Plausibilitätsprüfung
-  - `Text` – Generator für Rechnungstext und Gesamtbestand-Aufzählung
-  - `Abstractions` – Repository-Schnittstellen (Implementierung folgt in `Gasflaschen.Data`)
-- `tests/Gasflaschen.Tests` – xUnit-Tests, u. a. mit den Beispielen aus der Excel-Datei
+## Funktionen
 
-- `src/Gasflaschen.Data` – EF Core + SQLite: DbContext, Repositories, Sicherung, Datenbank-Initialisierung
+- Kunden und Flaschenarten anlegen und bearbeiten.
+- Ausleihen und Rückgaben über Dialoge buchen.
+- Buchungsliste filtern und Bewegungen stornieren statt löschen.
+- Bestände und Bewegungen je Kunde anzeigen.
+- Rechnungstexte für einen wählbaren Zeitraum mit Miettagen und Gesamtbestand erzeugen und in die Zwischenablage kopieren.
+- Datenbank beim Start automatisch anlegen oder aktualisieren und Sicherungen erstellen.
+- Mehrfachstarts innerhalb derselben Windows-Sitzung verhindern.
 
-- `src/Gasflaschen.App` – WPF-Anwendung (MVVM mit CommunityToolkit.Mvvm, Dependency Injection)
-  - Start: einzelne Programminstanz, Datenbank-Initialisierung, Sicherung beim Beenden
-  - Ansichten: Ausleihen (Buchungsliste mit Filter und Storno), Kunden (Stammdaten, Bestand, Bewegungen),
-    Rechnungstext (mit Zeitraum, Kopieren in die Zwischenablage), Flaschenarten
-  - Dialoge: Neue Ausleihe, Rückgabe buchen
+Noch nicht enthalten sind PDF-/Excel-Export, der Import bestehender Daten und das Deaktivieren von Kunden oder Flaschenarten.
 
-Noch nicht enthalten: PDF-/Excel-Export des Rechnungstexts, Import der bisherigen Excel-Daten,
-Kunden/Flaschenarten deaktivieren statt löschen.
+## Projektstruktur
 
-## Datenbank einrichten (einmalig)
-Das Datenbankschema wird über EF-Core-Migrationen verwaltet. Die erste Migration muss einmal erzeugt werden:
+- `Gasflaschen.sln` – Solution mit allen vier Projekten.
+- `src/Gasflaschen.Core` – Fachlogik ohne UI- oder Datenbank-Abhängigkeiten (`net11.0`).
+  - `Models` – Kunden, Flaschenarten und Bewegungen.
+  - `Calculations` – Bestände, Mietzeiträume und Plausibilitätsprüfung.
+  - `Text` – Rechnungstexte und Gesamtbestand-Aufzählung.
+  - `Abstractions` – Repository-Schnittstellen.
+- `src/Gasflaschen.Data` – Datenzugriff mit EF Core und SQLite (`net11.0`): DbContext, Repositories, Migrationen, Initialisierung und Sicherungen. Referenziert Core.
+- `src/Gasflaschen.App` – WPF-Anwendung (`net11.0-windows`) mit CommunityToolkit.Mvvm und Dependency Injection. Enthält Views, ViewModels, Services, Styles und Assets. Referenziert Core und Data.
+- `tests/Gasflaschen.Tests` – xUnit-Tests für Bestandsberechnung, Bewegungsvalidierung, Rechnungstexte, Repositories und Datenbanksicherungen (`net11.0`). Referenziert Core und Data.
 
-    dotnet tool install --global dotnet-ef
-    dotnet ef migrations add InitialCreate --project src/Gasflaschen.Data
+## Voraussetzungen und Start
 
-Danach die App starten (`dotnet run --project src/Gasflaschen.App`). Beim Programmstart ruft die App `DatabaseInitializer.InitializeAsync()` auf. Das legt die Datenbank
-unter `%LOCALAPPDATA%\GasflaschenVerwaltung` an bzw. aktualisiert sie. Vor jeder Schemaänderung einer
-bestehenden Datenbank wird automatisch eine Sicherung erstellt. Weitere Sicherungen:
-`DatabaseBackupService.CreateBackup()` (z. B. beim Beenden der App).
+Für die Entwicklung und das Ausführen aus dem Quellcode werden Windows und ein .NET-SDK benötigt, das die konfigurierten Zielframeworks `net11.0` und `net11.0-windows` unterstützt.
+
+Die folgenden Befehle im Ordner mit `Gasflaschen.sln` ausführen:
+
+```powershell
+dotnet restore Gasflaschen.sln
+dotnet build Gasflaschen.sln
+dotnet run --project src/Gasflaschen.App
+```
+
+## Datenbank und Sicherungen
+
+Das Datenbankschema wird über EF-Core-Migrationen verwaltet. Die initiale Migration ist bereits in `src/Gasflaschen.Data/Migrations` enthalten und muss zur Einrichtung nicht erneut erzeugt werden.
+
+Beim Programmstart wendet `DatabaseInitializer.InitializeAsync()` ausstehende Migrationen automatisch an. Dabei wird die Datenbank bei Bedarf angelegt.
+
+Standardpfade:
+
+- Datenbank: `%LOCALAPPDATA%\GasflaschenVerwaltung\gasflaschen.db`
+- Sicherungen: `%LOCALAPPDATA%\GasflaschenVerwaltung\Backups`
+
+Vor einer Schemaänderung an einer bestehenden Datenbank und beim Beenden der Anwendung wird eine Sicherung erstellt. Ohne vorhandene Datenbank wird keine Sicherung erzeugt. Standardmäßig werden die letzten 30 Sicherungen aufbewahrt. Pfade und Aufbewahrung sind über `DatabaseOptions` konfigurierbar.
 
 ## Rechenregeln
-- Ausgabetag und Rückgabetag zählen jeweils als Miettag.
-- Der abrechenbare Bestand ändert sich am Ausgabetag und am Tag nach der Rückgabe.
-- Tausch: Gibt ein Kunde am selben Tag Flaschen zurück und erhält andere (z. B. andere Flaschengröße), ersetzen die neuen die alten. Der Bestand bleibt gleich, der Tauschtag zählt nicht doppelt.
-- Der „Gesamtbestand“ unter dem Text zeigt die Flaschen am Ende des Stichtags („bis“) bzw. heute.
+
+- Ausgabetag und Rückgabetag zählen jeweils als Miettag. Eine am selben Tag ausgegebene und zurückgegebene Flasche zählt für einen Miettag.
+- Ausgaben erhöhen den abrechenbaren Bestand am Ausgabetag; Rückgaben werden grundsätzlich ab dem Folgetag abgezogen.
+- Bei einem Tausch am selben Tag ersetzen neu ausgegebene Flaschen die zurückgegebenen, soweit diese bereits vor dem Tauschtag beim Kunden waren. Für die getauschte Menge entsteht kein doppelter Miettag, auch beim Wechsel der Flaschenart.
+- Stornierte Bewegungen werden bei der Berechnung ignoriert.
+- Der „Gesamtbestand“ unter dem Rechnungstext zeigt die Flaschen am Ende des Stichtags („bis“) bzw. heute; Rückgaben dieses Tages sind bereits abgezogen.
 - Der Rechnungstext rechnet alle Flaschenarten eines Kunden zusammen; die Aufzählung am Ende nennt die Arten einzeln.
 - Aneinandergrenzende Zeiträume mit gleichem Bestand werden zusammengefasst.
 
 ## Tests ausführen
-    dotnet test
 
-Voraussetzung: .NET-11-SDK. Die Paketversionen in `Gasflaschen.Tests.csproj` bei Bedarf über NuGet aktualisieren.
+Im Solution-Ordner:
+
+```powershell
+dotnet test Gasflaschen.sln
+```
+
+Die Datenbanktests verwenden temporäre SQLite-Datenbanken.
