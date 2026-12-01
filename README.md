@@ -70,3 +70,11 @@ dotnet test Gasflaschen.sln
 ```
 
 Die Datenbanktests verwenden temporäre SQLite-Datenbanken.
+
+## Lizenz
+
+Dieses Projekt steht unter der [MIT-Lizenz](https://opensource.org/license/mit).
+
+Die Lizenz erlaubt die private und kommerzielle Nutzung, Veränderung und Weitergabe der Software. Bei der Weitergabe müssen der Copyright-Hinweis und der vollständige Lizenztext erhalten bleiben. Die Software wird ohne Gewährleistung gemäß den Bedingungen der MIT-Lizenz bereitgestellt.
+
+Verwendete Bibliotheken und andere Drittanbieterkomponenten unterliegen ihren jeweiligen Lizenzen. Deren Lizenz- und Copyright-Hinweise sind bei der Weitergabe ebenfalls zu beachten.
